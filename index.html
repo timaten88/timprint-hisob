@@ -255,10 +255,10 @@ function prep(d){
  O.sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0)});
  // alohida to’lovlarni eng eski buyurtmalardan boshlab taqsimlaymiz (avval eski qarz, keyin buyurtmalar)
  var sep=0;d.p.forEach(function(r){if(r[1]>0)sep+=r[1]});
- O.forEach(function(x){var ex=(x.pd||0)-((x.t||0)-(x.ds||0));if(ex>0)sep+=ex});
- if(d.eski>0)sep=Math.max(0,sep-d.eski);
+ O.forEach(function(x){var rd=x.db||0;if(rd<0)sep+=-rd});
+ if(d.eski>0)sep=Math.max(0,sep-d.eski);else if(d.eski<0)sep+=-d.eski;
  var asc=O.slice().reverse();
- asc.forEach(function(o){var rem=Math.max(0,(o.t||0)-(o.ds||0)-(o.pd||0));var use=Math.min(rem,sep);sep-=use;o.al=use;o.db=rem-use});
+ asc.forEach(function(o){var rem=Math.max(0,o.db||0);var use=Math.min(rem,sep);sep-=use;o.al=use;o.db=rem-use});
  P=[];
  d.p.forEach(function(r){var l=String(r[2]||'');P.push({d:r[0],a:r[1],l:(l.indexOf('Tolovlar')>-1||l==='')?null:l})});
  O.forEach(function(o){if(o.pd>0)P.push({d:o.d,a:o.pd,l:null,wo:o.c})});
