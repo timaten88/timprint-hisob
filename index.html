@@ -421,7 +421,10 @@ function parseHash(s){
 }
 var API='https://script.google.com/macros/s/AKfycbxrgvgBAe3sC-VPqLGj4a-qSWU872AotQ7y6bEdjXX7tsGUe-7_7qyUjiSYmCGLRU7M/exec';
 function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
-function apiPost(b){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+var API2='https://timprint.uz/mj';
+function post1(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+/* mijoz hisobi: avval o'z server (tez), xato/sekin bo'lsa Google (eski yo'l) */
+function apiPost(b){if(b.a!=='mj')return post1(API,b);return withTimeout(post1(API2,b),12000).catch(function(){return post1(API,b)})}
 function apiGet(b){return fetch(API+'?m=1&api=1&i='+encodeURIComponent(b.i)+'&k='+encodeURIComponent(b.k)+'&cid='+encodeURIComponent(b.c||'')).then(function(r){return r.json()})}
 function saveLang(){if(!auth.i&&!auth.k)return;apiPost({a:'mj',i:auth.i,k:auth.k,c:auth.c,l:LG}).catch(function(){})}
 function setLang(l,save){
