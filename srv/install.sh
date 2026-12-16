@@ -58,8 +58,53 @@ LimitNOFILE=8192
 WantedBy=multi-user.target
 UNIT
 
+# Bir bosishda yangilash (CRM ichidagi «🔄 Yangilash» tugmasi, 16.12.2026):
+# CRM faqat /var/lib/timprint-crm/upd.req faylini yozadi → systemd shu skriptni root sifatida
+# ishga tushiradi (terminaldagi buyruq bilan aynan bir xil). Natija: /var/lib/timprint-crm/upd.log
+cat > /opt/timprint-crm/upd.sh.new <<'UPD'
+#!/usr/bin/env bash
+set -o pipefail
+D=/var/lib/timprint-crm
+rm -f "$D/upd.req"
+L="$D/upd.log"
+{
+  echo "BOSHLANDI $(date '+%F %T')"
+  curl -fsSL "https://timaten88.github.io/timprint-hisob/srv/install.sh?v=$(date +%s)" | bash
+  echo "NATIJA=$?"
+  echo "TUGADI $(date '+%F %T')"
+} > "$L.tmp" 2>&1
+mv -f "$L.tmp" "$L"
+chown timprint:timprint "$L" 2>/dev/null || true
+chmod 0640 "$L"
+UPD
+chmod 0755 /opt/timprint-crm/upd.sh.new
+mv -f /opt/timprint-crm/upd.sh.new /opt/timprint-crm/upd.sh  # ishlayotgan nusxaga tegmaydi (yangi fayl)
+
+cat > /etc/systemd/system/timprint-upd.service <<'UNIT'
+[Unit]
+Description=TIMPRINT CRM - bir bosishda yangilash
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/timprint-crm/upd.sh
+UNIT
+
+cat > /etc/systemd/system/timprint-upd.path <<'UNIT'
+[Unit]
+Description=TIMPRINT CRM - yangilash so'rovini kutish
+
+[Path]
+PathExists=/var/lib/timprint-crm/upd.req
+Unit=timprint-upd.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
 systemctl daemon-reload
 systemctl enable timprint-crm >/dev/null 2>&1
+systemctl enable timprint-upd.path >/dev/null 2>&1
+systemctl start timprint-upd.path >/dev/null 2>&1 || true
 systemctl restart timprint-crm
 
 if [ -n "$DOMAIN" ]; then
