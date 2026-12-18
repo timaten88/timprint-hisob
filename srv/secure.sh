@@ -141,6 +141,9 @@ else
 fi
 USERS=$(awk -F: '($3==0 || $3>=1000) && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd | tr '\n' ' ')
 info "Kirishi mumkin bo'lgan foydalanuvchilar: ${USERS}"
+PWU=""
+for u in $USERS; do [ "$(passwd -S "$u" 2>/dev/null | awk '{print $2}')" = "P" ] && PWU="$PWU $u"; done
+info "Paroli bor foydalanuvchilar:${PWU:- yo‘q}"
 EMPTY=$(awk -F: '($2=="") {print $1}' /etc/shadow 2>/dev/null | tr '\n' ' ')
 [ -n "$EMPTY" ] && warn "Parolsiz foydalanuvchi bor: $EMPTY"
 
@@ -212,7 +215,7 @@ if [ -d /opt/timprint-crm ]; then
 fi
 RU="$(systemctl show timprint-crm -p User --value 2>/dev/null)"
 [ "$RU" = "timprint" ] && ok "CRM root emas, alohida «timprint» foydalanuvchisi ostida ishlaydi" || warn "CRM «${RU:-root}» ostida ishlayapti — «timprint» bo'lishi kerak"
-COPIES=$(find /root /home /tmp /srv -maxdepth 3 \( -iname '*timprint-crm*' -o -iname 'phjournal*' \) -not -path '/root/.cache/*' 2>/dev/null | head -8 | tr '\n' ' ')
+COPIES=$(find /root /home /tmp /srv -maxdepth 3 \( -iname '*timprint-crm*' -o -iname 'phjournal*' \) -not -path '/root/.cache/*' -not -path '/tmp/systemd-private-*' 2>/dev/null | head -8 | tr '\n' ' ')
 [ -n "$COPIES" ] && warn "Ma'lumot nusxalari boshqa joyda ham bor: $COPIES (kerak bo'lmasa o'chirish kerak)"
 find /root -maxdepth 1 -type f \( -name '*.pem' -o -name '*.key' -o -name 'id_*' \) 2>/dev/null | grep -q . && warn "/root ichida kalit fayllar bor — keraksizlarini o'chiring"
 chmod 700 /root 2>/dev/null; [ -d /root/.ssh ] && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys 2>/dev/null
@@ -228,7 +231,8 @@ if [ -f /etc/caddy/Caddyfile ]; then
   info "Caddy saytlari: $(grep -E '^[^[:space:]#}][^{]*\{' /etc/caddy/Caddyfile | sed 's/ *{.*//' | tr '\n' ' ')"
 fi
 H="$(curl -fsS -m 5 http://127.0.0.1:8080/healthz 2>/dev/null)"
-[ -n "$H" ] && ok "CRM javob beryapti: $H" || warn "CRM 127.0.0.1:8080 da javob bermadi"
+HV="$(printf '%s' "$H" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
+[ -n "$H" ] && ok "CRM javob beryapti (versiya ${HV:-?})" || warn "CRM 127.0.0.1:8080 da javob bermadi"
 timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes && ok "Soat sinxron ($(timedatectl show -p Timezone --value 2>/dev/null))" || warn "Soat sinxronlanmagan"
 
 # ---------- yakun ----------
