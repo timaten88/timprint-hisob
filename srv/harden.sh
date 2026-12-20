@@ -25,7 +25,8 @@ systemctl enable --now unattended-upgrades >/dev/null 2>&1 || true
 echo "  ✓ avtomatik xavfsizlik yangilanishlari yoqildi"
 
 echo "→ 2/3 fail2ban (SSH himoyasi)…"
-SSHP="$(sshd -T 2>/dev/null | awk '$1=="port"{print $2; exit}')"
+SSHP="$( { sshd -T 2>/dev/null || true; } | awk '$1=="port"{print $2; exit}' || true)"
+if [ -z "$SSHP" ]; then SSHP="$(grep -hiE '^[[:space:]]*Port[[:space:]]+[0-9]+' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | awk '{print $2; exit}' || true)"; fi
 SSHP="${SSHP:-22}"
 {
   echo "[sshd]"
@@ -39,8 +40,8 @@ SSHP="${SSHP:-22}"
   if [ ! -f /var/log/auth.log ]; then echo "backend = systemd"; fi
 } > /etc/fail2ban/jail.d/timprint.local
 systemctl enable fail2ban >/dev/null 2>&1 || true
-systemctl restart fail2ban
-sleep 2
+systemctl restart fail2ban || true
+sleep 3
 if fail2ban-client status sshd >/dev/null 2>&1; then
   echo "  ✓ fail2ban ishlayapti (SSH porti $SSHP)"
 else
@@ -48,7 +49,7 @@ else
 fi
 
 echo "→ 3/3 Tarmoq to'sig'i (ufw)…"
-OTHER="$(ss -H -ltn 2>/dev/null | awk '{print $4}' | grep -vE '^(127\.|\[::1\]|::1)' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | grep -vxE "${SSHP}|80|443" || true)"
+OTHER="$( { ss -H -ltn 2>/dev/null || true; } | awk '{print $4}' | grep -vE '^(127\.|\[::1\]|::1)' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | grep -vxE "${SSHP}|80|443" || true)"
 if ! command -v ss >/dev/null; then
   echo "  ⚠️ ufw YOQILMADI: «ss» buyrug'i yo'q (ochiq portlarni tekshirib bo'lmadi)"
 elif [ -n "$OTHER" ]; then
