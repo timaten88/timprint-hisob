@@ -13,11 +13,24 @@ case "$(uname -m)" in x86_64|amd64) ARCH=amd64;; aarch64|arm64) ARCH=arm64;; *) 
 
 echo "→ Yuklanmoqda…"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-curl -fsSL "$BASE/timprint-crm-linux-$ARCH?v=$(date +%s)" -o "$TMP/bin"
-curl -fsSL "$BASE/SHA256SUMS?v=$(date +%s)" -o "$TMP/sums"
-WANT="$(grep " timprint-crm-linux-$ARCH\$" "$TMP/sums" | awk '{print $1}')"
-GOT="$(sha256sum "$TMP/bin" | awk '{print $1}')"
-[ -n "$WANT" ] && [ "$WANT" = "$GOT" ] || { echo "Fayl tekshiruvi mos kelmadi (sha256). To'xtatildi."; exit 1; }
+# 2.19.2: avval SHA256SUMS, keyin fayl; yuklash davomida yangi versiya chiqsa — qayta tekshiradi;
+# github.io sekin yoki xato bersa — raw.githubusercontent.com dan yuklaydi.
+ALT="https://raw.githubusercontent.com/timaten88/timprint-hisob/main/srv"
+sumof() { { grep " timprint-crm-linux-$ARCH\$" "$1" || true; } | awk '{print $1}'; }
+ok=""
+for SRC in "$BASE" "$ALT" "$BASE"; do
+  curl -fsSL --retry 2 --connect-timeout 20 "$SRC/SHA256SUMS?v=$(date +%s)" -o "$TMP/sums" || continue
+  WANT="$(sumof "$TMP/sums")"
+  [ -n "$WANT" ] || continue
+  echo "  manba: $SRC"
+  curl -fSL --retry 2 --connect-timeout 20 --max-time 2700 --speed-limit 3000 --speed-time 90 -w '  tezlik: %{speed_download} bayt/s, vaqt: %{time_total} s\n' "$SRC/timprint-crm-linux-$ARCH?v=$(date +%s)" -o "$TMP/bin" -s || { echo "  yuklab bo'lmadi, boshqa manba…"; continue; }
+  GOT="$(sha256sum "$TMP/bin" | awk '{print $1}')"
+  if [ "$GOT" = "$WANT" ]; then ok=1; break; fi
+  # yuklash davomida yangi versiya chiqqan bo'lishi mumkin — SHA256SUMS ni qayta olamiz
+  curl -fsSL --retry 2 "$SRC/SHA256SUMS?v=$(date +%s)" -o "$TMP/sums2" && [ "$GOT" = "$(sumof "$TMP/sums2")" ] && { ok=1; break; }
+  echo "  sha256 mos kelmadi, qayta urinilmoqda…"
+done
+[ -n "$ok" ] || { echo "Fayl tekshiruvi mos kelmadi (sha256). To'xtatildi."; exit 1; }
 chmod 0755 "$TMP/bin"
 "$TMP/bin" -version >/dev/null
 
