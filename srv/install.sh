@@ -23,8 +23,15 @@ for SRC in "$BASE" "$ALT" "$BASE"; do
   WANT="$(sumof "$TMP/sums")"
   [ -n "$WANT" ] || continue
   echo "  manba: $SRC"
-  curl -fSL --retry 2 --connect-timeout 20 --max-time 2700 --speed-limit 3000 --speed-time 90 -w '  tezlik: %{speed_download} bayt/s, vaqt: %{time_total} s\n' "$SRC/timprint-crm-linux-$ARCH?v=$(date +%s)" -o "$TMP/bin" -s || { echo "  yuklab bo'lmadi, boshqa manba…"; continue; }
-  GOT="$(sha256sum "$TMP/bin" | awk '{print $1}')"
+  GOT=""
+  # 2.19.5: avval siqilgan (.xz, ~3 marta kichik) fayl; bo'lmasa — oddiy fayl
+  if command -v xz >/dev/null 2>&1 && curl -fSL --retry 2 --connect-timeout 20 --max-time 2700 --speed-limit 3000 --speed-time 90 -w '  tezlik: %{speed_download} bayt/s, vaqt: %{time_total} s (siqilgan)\n' "$SRC/timprint-crm-linux-$ARCH.xz?v=$(date +%s)" -o "$TMP/bin.xz" -s && xz -dc "$TMP/bin.xz" > "$TMP/bin" 2>/dev/null; then
+    GOT="$(sha256sum "$TMP/bin" | awk '{print $1}')"
+  fi
+  if [ "$GOT" != "$WANT" ]; then
+    curl -fSL --retry 2 --connect-timeout 20 --max-time 2700 --speed-limit 3000 --speed-time 90 -w '  tezlik: %{speed_download} bayt/s, vaqt: %{time_total} s\n' "$SRC/timprint-crm-linux-$ARCH?v=$(date +%s)" -o "$TMP/bin" -s || { echo "  yuklab bo'lmadi, boshqa manba…"; continue; }
+    GOT="$(sha256sum "$TMP/bin" | awk '{print $1}')"
+  fi
   if [ "$GOT" = "$WANT" ]; then ok=1; break; fi
   # yuklash davomida yangi versiya chiqqan bo'lishi mumkin — SHA256SUMS ni qayta olamiz
   curl -fsSL --retry 2 "$SRC/SHA256SUMS?v=$(date +%s)" -o "$TMP/sums2" && [ "$GOT" = "$(sumof "$TMP/sums2")" ] && { ok=1; break; }
