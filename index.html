@@ -232,7 +232,8 @@ function dmy(y){return y.slice(8,10)+'.'+y.slice(5,7)+'.'+y.slice(0,4)}
 function ym(y){return y.slice(0,7)}
 function mname(k){return t('mo')[Number(k.slice(5,7))-1]+' '+k.slice(0,4)}
 function today(){return D&&D.now?D.now:new Date().toISOString().slice(0,10)}
-function qtyTxt(o){return o.c==='P'?(fd(o.q)+t('unit_p')):(fm(o.q)+t('unit_m'))}
+function isUV(o){return String(o.m||'').trim()==='UV flatbed'}
+function qtyTxt(o){return (o.c==='P'||isUV(o))?(fd(o.q)+t('unit_p')):(fm(o.q)+t('unit_m'))}
 function pill(c){return '<span class="pill p-'+c+'">'+tn(c)+'</span>'}
 function status(o){return o.db>0.5?(o.db<net(o)-0.5?'<small class="bad">'+t('st_rest')+mv(o.db)+'</small>':'<small class="bad">'+t('st_unpaid')+'</small>'):'<small class="ok">'+t('st_paid')+'</small>'}
 function net(o){return (o.t||0)-(o.ds||0)}
@@ -276,7 +277,7 @@ function inPer(o){
 function monthsList(){var s={};O.forEach(function(o){s[ym(o.d)]=1});return Object.keys(s).sort().reverse()}
 function agg(list){
  var a={n:list.length,D:0,U:0,P:0,X:0,sum:0,pd:0,db:0};
- list.forEach(function(o){a[o.c]+=o.q;a.sum+=net(o);a.pd+=o.pd;a.db+=o.db});return a;
+ list.forEach(function(o){if(!isUV(o))a[o.c]+=o.q;a.sum+=net(o);a.pd+=o.pd;a.db+=o.db});return a;
 }
 function row(o){
  return '<div class="li" data-i="'+O.indexOf(o)+'"><div class="d">'+dm(o.d)+'<br>'+o.d.slice(0,4)+'</div><div class="m"><b>'+pill(o.c)+qtyTxt(o)+'</b><span>'+mv(o.pr)+(o.n?' · '+esc(o.n):'')+'</span></div><div class="s">'+mv(net(o))+status(o)+'</div></div>';
@@ -288,7 +289,7 @@ function bindRows(){
 function sheet(o){
  var som=' '+t('som');
  var h='<div class="shade" id="sh"><div class="sheet"><h3>'+pill(o.c)+esc(o.m||tn(o.c))+'</h3>'
- +kv(t('date'),dmy(o.d))+kv(o.c==='P'?t('qty'):t('metr'),qtyTxt(o))+kv(t('price'),mv(o.pr)+som)+kv(t('sum'),mv(o.t)+som);
+ +kv(t('date'),dmy(o.d))+kv((o.c==='P'||isUV(o))?t('qty'):t('metr'),qtyTxt(o))+kv(t('price'),mv(o.pr)+som)+kv(t('sum'),mv(o.t)+som);
  if(o.ds>0)h+=kv(t('discount'),'-'+mv(o.ds)+som);
  h+=kv(t('paid'),mv(net(o)-o.db)+som)+kv(t('unpaid'),o.db>0.5?'<b class="bad">'+mv(o.db)+som+'</b>':'<b class="ok">'+t('no')+'</b>');
  if(o.n)h+=kv(t('note'),esc(o.n));
