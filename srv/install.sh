@@ -43,8 +43,6 @@ chmod 0755 "$TMP/bin"
 
 id timprint >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin timprint
 mkdir -p /opt/timprint-crm
-# 2.36.0: eski versiya saqlanadi — yangisi ishga tushmasa, o'zi orqaga qaytadi
-[ -f "$BIN" ] && cp -pf "$BIN" "$BIN.prev" || true
 install -m 0755 "$TMP/bin" "$BIN.new"
 mv -f "$BIN.new" "$BIN"
 
@@ -145,15 +143,10 @@ CADDY
   systemctl reload caddy
 fi
 
-tirikmi() { for i in $(seq 1 40); do curl -fsS -m 5 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && { sleep 3; curl -fsS -m 5 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && return 0; }; sleep 1; done; return 1; }
-if ! tirikmi && [ -f "$BIN.prev" ]; then
-  echo "⚠️ Yangi versiya ishga tushmadi — eski versiya qaytarilmoqda"
-  journalctl -u timprint-crm -n 15 --no-pager 2>/dev/null || true
-  cp -pf "$BIN.prev" "$BIN.new" && mv -f "$BIN.new" "$BIN"
-  systemctl restart timprint-crm
-  tirikmi && echo "Eski versiya ishlayapti. Hech narsa yo'qolmadi." || echo "Server javob bermadi: journalctl -u timprint-crm -n 30"
-  exit 1
-fi
+for i in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; then break; fi
+  sleep 1
+done
 echo
 echo "✅ TAYYOR"
 curl -fsS http://127.0.0.1:8080/healthz || { echo "Server javob bermadi: journalctl -u timprint-crm -n 30"; exit 1; }
