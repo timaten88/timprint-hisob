@@ -227,7 +227,9 @@ ru:{
  upd:'Обновлено: ',adm:' · режим администратора',lg_btn:'🌐 O’zb'
 }
 };
-(function(){var u=I18N.uz,c={};for(var k in u){var v=u[k];c[k]=Array.isArray(v)?v.map(uzCyr):uzCyr(v)}c.title='Tim Print — Менинг ҳисобим';c.mo=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];c.ms=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];c.cid='Мижоз ID: ';c.lg_btn='🌐 Рус';c.som='сўм';c.unit_p=' дона';c.unit_m=' м';I18N.uzc=c;I18N.uz.lg_btn='🌐 Ўзб';I18N.ru.lg_btn='🌐 O‘zb'})();
+(function(){var u=I18N.uz,c={};for(var k in u){var v=u[k];c[k]=Array.isArray(v)?v.map(uzCyr):uzCyr(v)}c.title='Tim Print — Менинг ҳисобим';c.mo=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];c.ms=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];c.cid='Мижоз ID: ';c.lg_btn='🌐 Рус';c.som='сўм';c.unit_p=' дона';c.unit_m=' м';I18N.uzc=c;for(k in u)u[k]=Array.isArray(u[k])?u[k].map(uzNew):uzNew(u[k]);I18N.uz.lg_btn='🌐 Ўзб';I18N.ru.lg_btn='🌐 Özb'})();
+function uzNew(s){if(typeof s!=='string')return s;return s.split(/(<[^>]*>|\{[^}]*\})/).map(function(x,i){return i%2?x:x.replace(/o[’‘ʻ']/g,'ö').replace(/O[’‘ʻ']/g,'Ö').replace(/g[’‘ʻ']/g,'ğ').replace(/G[’‘ʻ']/g,'Ğ').replace(/sh/g,'ş').replace(/S[hH]/g,'Ş').replace(/ch/g,'ç').replace(/C[hH]/g,'Ç')}).join('')}
+function l3(uz,ru){return LG==='ru'?ru:LG==='uzc'?uzCyr(uz):uzNew(uz)}
 function uzCyr(s){if(typeof s!=='string')return s;var out='',i=0,M={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з'};
  var tag=false;while(i<s.length){var c=s[i];if(c==='<'){tag=true}if(tag){out+=c;if(c==='>')tag=false;i++;continue}if(c==='{'){var j=s.indexOf('}',i);if(j>i){out+=s.slice(i,j+1);i=j+1;continue}}
  if(!/[a-zA-Z]/.test(s[i-1]||'')){var wm=/^[A-Za-z0-9]+/.exec(s.slice(i));if(wm&&(/^[A-Z0-9]{2,}$/.test(wm[0])||/^(Press|Click|Payme|Telegram|Tim|Print)$/.test(wm[0]))){out+=wm[0];i+=wm[0].length;continue}}
@@ -277,7 +279,7 @@ function net(o){return (o.t||0)-(o.ds||0)}
 function loadHtml(){return '<div class="msg"><div class="e">⏳</div><h2>'+t('ld_t')+'</h2><p>'+t('ld_p')+'</p></div>'}
 function chooser(){
  tabs.hidden=true;document.getElementById('rf').hidden=true;rv.hidden=true;lgb.hidden=true;
- app.innerHTML='<div class="msg"><div class="e">🌐</div><h2>Tilni tanlang / Выберите язык</h2><div class="lgs"><button type="button" data-l="uz">🇺🇿 O’zbekcha</button><button type="button" data-l="uzc">🇺🇿 Ўзбекча</button><button type="button" data-l="ru">🇷🇺 Русский</button></div></div>';
+ app.innerHTML='<div class="msg"><div class="e">🌐</div><h2>Tilni tanlang / Выберите язык</h2><div class="lgs"><button type="button" data-l="uz">🇺🇿 Özbekça</button><button type="button" data-l="uzc">🇺🇿 Ўзбекча</button><button type="button" data-l="ru">🇷🇺 Русский</button></div></div>';
  var b=app.querySelectorAll('[data-l]'),i;for(i=0;i<b.length;i++)b[i].onclick=function(){setLang(this.getAttribute('data-l'),true)};
 }
 function show(emoji,tk,pk,bk){
@@ -302,7 +304,8 @@ function prep(d){
  P.sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0)});
  var tt=today();R.from=tt.slice(0,8)+'01';R.to=tt;
 }
-function plabel(p){return p.wo?(t('pay_with')+tn(p.wo)):(p.l==null?t('pay_sep'):p.l)}
+function pyl(n){var m=/^([^:]+)(: [\s\S]*)?$/.exec(String(n||'')),k=m?m[1].trim().toLowerCase().replace(/[‘’]/g,"'"):'',D={naqd:['Naqd','Наличные'],karta:['Karta','Карта'],terminal:['Karta','Карта'],"o'tkazma":['O‘tkazma','Перечисление']}[k];return D?l3(D[0],D[1])+(m[2]||''):n}
+function plabel(p){return p.wo?(t('pay_with')+tn(p.wo)):(p.l==null?t('pay_sep'):pyl(p.l))}
 function inPer(o){
  if(F.st==='q'&&!(o.db>0.5))return false;
  if(F.type!=='all'&&o.c!==F.type)return false;
@@ -371,7 +374,7 @@ function akt(){
  +'<div><small>'+t('a_ord')+'</small><b>'+mf(A.tot)+'</b><span>'+t('a_n_ord',O.length)+'</span></div>'
  +'<div><small>'+t('a_pay')+'</small><b class="okg">'+mf(A.pd)+'</b><span>'+t('a_n_pay',A.np)+'</span></div>'
  +'<div class="now'+(q>0.5?' rd':' gd')+'"><small>'+(q<-0.5?t('a_adv'):t('a_now'))+'</small><b>'+mv(Math.abs(q))+'</b><span>'+(q>0.5?t('a_must'):q<-0.5?t('a_advs'):t('a_none'))+'</span></div></div>';
- if(A.last){var dd=akDays(A.last.d),lb=A.last.P?(A.last.l||t('pay_sep')):(t('pay_with')+tn(A.last.o.c));h+='<div class="aklp"><i>💰</i><div>'+t('a_last')+': <b>'+dmy(A.last.d)+'</b> — <b>'+mf(A.last.p)+som+'</b><br><em>'+esc(lb)+(dd!=null?' · '+(dd<=0?t('a_today'):t('a_days',dd)):'')+'</em></div></div>'}
+ if(A.last){var dd=akDays(A.last.d),lb=A.last.P?(pyl(A.last.l)||t('pay_sep')):(t('pay_with')+tn(A.last.o.c));h+='<div class="aklp"><i>💰</i><div>'+t('a_last')+': <b>'+dmy(A.last.d)+'</b> — <b>'+mf(A.last.p)+som+'</b><br><em>'+esc(lb)+(dd!=null?' · '+(dd<=0?t('a_today'):t('a_days',dd)):'')+'</em></div></div>'}
  else h+='<div class="aklp no"><i>⚠️</i><div>'+t('a_nopay')+'</div></div>';
  var ks=Object.keys(A.M).sort().reverse();
  if(ks.length){h+='<div class="h">'+t('a_months')+'</div><div class="akw"><table><thead><tr><th>'+t('a_m')+'</th><th class="r">'+t('sum')+'</th><th class="r">'+t('a_paym')+'</th><th class="r">'+t('a_rest')+'</th></tr></thead><tbody>';
@@ -381,7 +384,7 @@ function akt(){
  h+='<div class="h">'+t('a_det')+'</div><div class="chips" style="margin-top:0">'+[['all',t('all'),A.ev.length],['p',t('a_pay'),A.np],['o',t('a_ord'),O.length]].map(function(x){return '<button type="button" class="chip'+(AK.f===x[0]?' on':'')+'" data-ak="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'}).join('')+'</div>';
  h+='<div class="akw"><table><thead><tr><th>'+t('date')+'</th><th>'+t('a_what')+'</th><th class="r">'+t('sum')+'</th><th class="r">'+t('a_rest')+'</th></tr></thead><tbody>';
  var lm='';sh.forEach(function(e){var k=ym(e.d);if(k!==lm){lm=k;h+='<tr class="mh2"><td colspan="4">'+mname(k)+'</td></tr>'}
-  if(e.P)h+='<tr class="py"><td>'+dmy(e.d)+'</td><td><b>💵 '+t('a_paym')+'</b>'+(e.l?'<small>'+esc(e.l)+'</small>':'')+'</td><td class="r"><b>+'+mf(e.p)+'</b></td><td class="r bl '+(e.b>0.5?'rd':'gd')+'">'+mv(e.b)+'</td></tr>';
+  if(e.P)h+='<tr class="py"><td>'+dmy(e.d)+'</td><td><b>💵 '+t('a_paym')+'</b>'+(e.l?'<small>'+esc(pyl(e.l))+'</small>':'')+'</td><td class="r"><b>+'+mf(e.p)+'</b></td><td class="r bl '+(e.b>0.5?'rd':'gd')+'">'+mv(e.b)+'</td></tr>';
   else{var o=e.o;h+='<tr data-ai="'+O.indexOf(o)+'"><td>'+dmy(e.d)+'</td><td>'+pill(o.c)+'<span class="q">'+qtyTxt(o)+'</span>'+(o.n?'<small>'+esc(o.n)+'</small>':'')+'</td><td class="r">'+mv(e.s)+(e.p>0?'<small class="okg">'+t('a_paidw',mf(e.p))+'</small>':'')+'</td><td class="r bl '+(e.b>0.5?'rd':'gd')+'">'+mv(e.b)+'</td></tr>'}});
  if(AK.f==='all'&&sh.length===F2.length)h+='<tr class="st"><td colspan="3">'+t('a_start')+'</td><td class="r">'+mv(A.start)+'</td></tr>';
  h+='<tr class="tt"><td colspan="2">'+t('a_total')+'</td><td class="r">'+mf(A.tot)+'<small>−'+mf(A.pd)+'</small></td><td class="r">'+mv(q)+'</td></tr></tbody></table></div>';
@@ -458,7 +461,7 @@ function render(){
  wmark();statics();lgb.hidden=false;
  var h='';
  if(D.cust&&D.cust.length>1){h+='<select class="sel" id="cs">';D.cust.forEach(function(c){h+='<option value="'+esc(c.id)+'"'+(c.id===D.id?' selected':'')+'>'+esc(c.name)+' ('+esc(c.id)+')</option>'});h+='</select>'}
- if(D.ord&&(!D.admin||D.ord===2)&&(tab==='home'||tab==='akt'))h+='<button type="button" id="ordgo" style="display:block;width:100%;margin:0 0 12px;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3A10D8 0%,#5B14E6 45%,#8A1CD0 75%,#D8397F 100%)">'+(LG==='ru'?'➕ Новый заказ':'➕ Yangi buyurtma')+'</button>';
+ if(D.ord&&(!D.admin||D.ord===2)&&(tab==='home'||tab==='akt'))h+='<button type="button" id="ordgo" style="display:block;width:100%;margin:0 0 12px;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3A10D8 0%,#5B14E6 45%,#8A1CD0 75%,#D8397F 100%)">'+l3('➕ Yangi buyurtma','➕ Новый заказ')+'</button>';
  h+=tab==='akt'?akt():tab==='home'?home():tab==='orders'?orders():tab==='pay'?pay():rep();
  h+='<div class="foot">'+t('upd')+esc(D.at||'')+(D.admin?t('adm'):'')+'</div>';
  app.innerHTML='<div class="pad">'+h+'</div>';
@@ -520,7 +523,7 @@ var STALE=false;
 function handle(r){
  if(!r||!r.ok){var c=r&&r.code;
   if(c==='pending'||c==='none'||c==='auth')cClear();
-  if(STALE&&D&&!c){var wb=document.createElement('div');wb.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;background:#2A2412;color:#E9A23B;font-size:12px';wb.textContent=LG==='ru'?'⚠️ Не удалось обновить — показаны сохранённые данные':'⚠️ Yangilab bo’lmadi — saqlangan ma’lumot ko’rsatilmoqda';if(app.firstChild)app.insertBefore(wb,app.firstChild);return}
+  if(STALE&&D&&!c){var wb=document.createElement('div');wb.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;background:#2A2412;color:#E9A23B;font-size:12px';wb.textContent=l3('⚠️ Yangilab bo’lmadi — saqlangan ma’lumot ko’rsatilmoqda','⚠️ Не удалось обновить — показаны сохранённые данные');if(app.firstChild)app.insertBefore(wb,app.firstChild);return}
   if(c==='pending')show('⏳','e_pending_t','e_pending_p','b_recheck');
   else if(c==='none')show('🔒','e_none_t','e_none_p');
   else if(c==='auth'){show('🔒','e_auth_t','e_auth_p','b_retry');
@@ -536,7 +539,7 @@ function handle(r){
 function load(cid){
  auth.c=cid||'';LASTSHOW=null;STALE=false;
  var cc=(!cid&&!PENDING)?cLoad():null;
- if(cc){try{prep(cc.d);STALE=true;render();var nb=document.createElement('div');nb.id='stale';nb.style.cssText='margin:8px 0;padding:6px 10px;border-radius:10px;background:#18284F;color:#E8C567;font-size:12px';nb.textContent=LG==='ru'?'⟳ Обновляем…':'⟳ Yangilanmoqda…';if(app.firstChild)app.insertBefore(nb,app.firstChild)}catch(e){STALE=false;D=null;app.innerHTML=loadHtml();tabs.hidden=true;lgb.hidden=false}}
+ if(cc){try{prep(cc.d);STALE=true;render();var nb=document.createElement('div');nb.id='stale';nb.style.cssText='margin:8px 0;padding:6px 10px;border-radius:10px;background:#18284F;color:#E8C567;font-size:12px';nb.textContent=l3('⟳ Yangilanmoqda…','⟳ Обновляем…');if(app.firstChild)app.insertBefore(nb,app.firstChild)}catch(e){STALE=false;D=null;app.innerHTML=loadHtml();tabs.hidden=true;lgb.hidden=false}}
  else if(PENDING)chooser();else{app.innerHTML=loadHtml();tabs.hidden=true;lgb.hidden=false}
  var b={a:'mj',i:auth.i,k:auth.k,c:auth.c,v:2};
  withTimeout(apiPost(b).catch(function(){return apiGet(b)}),60000).then(handle).catch(function(){if(STALE&&D){handle({ok:false});return}show('⚠️','e_net_t','e_net_p','b_retry')});
